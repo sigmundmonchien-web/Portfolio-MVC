@@ -1,0 +1,33 @@
+
+
+<?php 
+require_once 'public/view/PublicTemplate.php';
+
+// Connexion DB
+require_once 'model/pdo.php';
+require_once 'model/projectmanager.php';
+require_once 'model/competencemanager.php';
+require_once 'model/messagemanager.php';
+
+$template = new PublicTemplate();
+$page = isset($_GET['page']) ? $_GET['page'] : 'home'; 
+
+ob_start();
+
+switch ($page) {
+    case 'services': require 'public/services.php'; break;
+    case 'portfolio': require 'public/portfolio.php'; break;
+    case 'contact': require 'public/contact.php'; break;
+    case 'about': require 'public/aboutme.php'; break;
+    case 'home':
+    default:
+        require 'public/index.php';
+}
+
+$pdo = getPDO();
+
+
+
+$content = ob_get_clean();
+
+echo $template->render($content);
