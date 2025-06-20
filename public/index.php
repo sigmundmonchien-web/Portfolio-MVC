@@ -9,8 +9,8 @@ $content = '
   <div class="hero-content">
     <h1>Suzon Alberty</h1>
     <p>Développeuse web en formation</p>
-    <a href="portfolio.php" class="btn">Voir mes projets</a>
+    <a href="?page=portfolio" class="btn">Voir mes projets</a>
   </div>
 </section>';
 
-echo (new PublicTemplate())->render($content);
+
