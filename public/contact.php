@@ -1,7 +1,6 @@
 <?php
-require_once '../model/pdo.php';
-require_once '../model/messagemanager.php';
-require_once 'view/PublicTemplate.php';
+require_once __DIR__ . '/../model/pdo.php';
+require_once __DIR__ . '/../model/messagemanager.php';
 
 $success = false;
 $error = '';
@@ -25,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-ob_start();
+
 ?>
 
 <section id="contact">
@@ -66,6 +65,4 @@ ob_start();
 </section>
 
 <?php
-$content = ob_get_clean();
-$template = new PublicTemplate();
-echo $template->render($content, "Suzon Alberty | Contact");
+

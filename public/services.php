@@ -1,13 +1,13 @@
 <?php
-require_once '../model/pdo.php';
-require_once '../model/competencemanager.php';
-require_once 'view/PublicTemplate.php'; 
+require_once __DIR__.'/../model/pdo.php';
+require_once __DIR__.'/../model/competencemanager.php';
+
 
 $pdo = getPDO();
 $competenceManager = new CompetenceManager($pdo);
 $competences = $competenceManager->findAll();
 
-ob_start(); // contenu dynamique
+
 ?>
 
 <section id="services">
@@ -34,6 +34,6 @@ ob_start(); // contenu dynamique
 </section>
 
 <?php
-$content = ob_get_clean(); // On récupère le contenu HTML
-$template = new PublicTemplate();
-echo $template->render($content, "Suzon Alberty | Services");
+// On récupère le contenu HTML
+
+

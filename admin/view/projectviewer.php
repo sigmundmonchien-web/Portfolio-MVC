@@ -24,11 +24,18 @@ class ProjectViewer {
             <td>$techs</td>
             <td>";
 
-        if (!empty($p['image'])&& file_exists($p['image'])) {
-            $html .= "<img src='{$p['image']}' alt='img' width='100'>";
-        } else {
-            $html .= "<span class='text-muted'>Aucune image</span>";
-        }
+      if (!empty($p['image'])) {
+                // Chemin relatif vers le dossier d'upload
+                $imagePath = 'uploads/' . $p['image'];
+                
+                if (file_exists($imagePath)) {
+                    $html .= "<img src='$imagePath' alt='img' width='100'>";
+                } else {
+                    $html .= "<span class='text-danger'>Image manquante</span>";
+                }
+            } else {
+                $html .= "<span class='text-muted'>Aucune image</span>";
+            }
 
         $html .= "</td>
             <td>

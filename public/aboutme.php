@@ -1,7 +1,7 @@
 <?php
 require_once 'view/PublicTemplate.php';
 
-ob_start();
+
 ?>
 
 <section id="aboutme">
@@ -31,5 +31,3 @@ ob_start();
 </section>
 
 <?php
-$content = ob_get_clean();
-echo (new PublicTemplate())->render($content, "Suzon Alberty | Présentation");

@@ -27,12 +27,12 @@ class PublicTemplate {
 
     <nav>
       <ul>
-        <li><a href="index.php" class="active">Accueil</a></li>
-        <li><a href="aboutme.php">À propos</a></li>
-        <li><a href="services.php">Services</a></li>
-        <li><a href="portfolio.php">Portfolio</a></li>
-        <li><a href="contact.php">Contact</a></li>
-        <li><a href="../admin/index.php" target="_blank">Admin</a></li>
+        <li><a href="/?page=home" class="active">Accueil</a></li>
+        <li><a href="/?page=about">À propos</a></li>
+        <li><a href="/?page=services">Services</a></li>
+        <li><a href="/?page=portfolio">Portfolio</a></li>
+        <li><a href="/?page=contact">Contact</a></li>
+        
 
       </ul>
     </nav>

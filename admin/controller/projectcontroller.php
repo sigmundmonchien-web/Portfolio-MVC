@@ -38,8 +38,8 @@ class ProjectController {
 
         // Gestion de l'upload seulement si un fichier est envoyé
         if (!empty($_FILES['image']['name'])) {
-            $uploader = new FileUploader();
-            $imagePath = $uploader->saveFile($_FILES['image'], 'uploads');
+            $uploader = new FileUploader('image');
+            $imagePath = $uploader->save('uploads');
 
             if (!$imagePath) {
                 $techs = $this->manager->getAllTechnologies();
@@ -47,7 +47,7 @@ class ProjectController {
                 $html .= $this->viewer->showForm(null, $techs);
                 return $html;
             }
-            $data['image'] = $imagePath;
+            $data['image'] = $imagePath;// Chemin relatif du fichier
         }
 
         $this->manager->insert($data, $technologies);// insérer dans la bd puis retour liste
@@ -83,8 +83,8 @@ case 'edit':
 
         // Gestion de l'upload seulement si un nouveau fichier est envoyé
         if (!empty($_FILES['image']['name'])) {
-            $uploader = new FileUploader();
-            $newImagePath = $uploader->saveFile($_FILES['image'], 'uploads');
+            $uploader = new FileUploader('image');
+            $newImagePath = $uploader->save('uploads');
 
             if (!$newImagePath) {
                 $techs = $this->manager->getAllTechnologies();

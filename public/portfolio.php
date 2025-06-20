@@ -1,15 +1,15 @@
 <?php
-require_once '../model/pdo.php';
-require_once '../model/projectmanager.php';
-require_once '../model/competencemanager.php';
-require_once 'view/PublicTemplate.php';
+require_once __DIR__.'/../model/pdo.php';
+require_once __DIR__.'/../model/projectmanager.php';
+require_once __DIR__.'/../model/competencemanager.php';
+require_once __DIR__.'/view/PublicTemplate.php';
 
 $pdo = getPDO();
 $projectManager = new ProjectManager($pdo);
 $projects = $projectManager->findAll();
 
 //  contenu dynamique 
-ob_start();
+
 ?>
 
 <section id="portfolio">
@@ -41,6 +41,4 @@ ob_start();
 </section>
 
 <?php
-$content = ob_get_clean();
-$template = new PublicTemplate();
-echo $template->render($content, "Suzon Alberty | Portfolio");
+

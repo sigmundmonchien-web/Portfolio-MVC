@@ -1,5 +1,5 @@
 <?php
-require_once 'view/PublicTemplate.php';
+
 
 $content = '
 <section id="hero">
