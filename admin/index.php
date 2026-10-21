@@ -3,6 +3,15 @@
 // Connexion BD (charge aussi config.php, qui gère l'affichage des erreurs via 'debug')
 require_once __DIR__ . '/../model/pdo.php';
 
+// Adresse "/admin" sans slash final : on ajoute le slash, sinon les liens relatifs
+// (CSS, redirections, formulaires) partiraient de la racine du site
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+if (substr($path, -1) !== '/' && basename($path) !== 'index.php') {
+    $query = $_SERVER['QUERY_STRING'] ?? '';
+    header('Location: ' . $path . '/' . ($query !== '' ? '?' . $query : ''));
+    exit;
+}
+
 // SÉCURITÉ : Vérifie le token JWT — sans connexion valide, retour au formulaire de login
 require_once __DIR__ . '/security/tokenprovider.php';
 require_once __DIR__ . '/security/security.php';
