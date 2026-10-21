@@ -21,6 +21,14 @@ if (!$security->isLoggedIn()) {
     exit;
 }
 
+// SÉCURITÉ : tout envoi de formulaire (création, modification, suppression)
+// doit contenir le jeton CSRF — vérifié ici une seule fois pour toute l'admin
+require_once __DIR__ . '/../model/csrf.php';
+Csrf::init();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    Csrf::check();
+}
+
 // Connexion à la base de données
 $pdo = getPDO();
 

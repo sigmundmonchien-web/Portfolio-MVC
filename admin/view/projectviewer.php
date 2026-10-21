@@ -40,7 +40,7 @@ class ProjectViewer {
         $html .= "</td>
             <td>
                 <a href='?action=edit&id={$p['id']}' class='btn btn-warning btn-sm'>Modifier</a>
-                <a href='?action=delete&id={$p['id']}' class='btn btn-danger btn-sm' onclick='return confirm(\"Supprimer ?\")'>Supprimer</a>
+                " . SBAdminTemplate::deleteButton('projects', (int) $p['id']) . "
             </td>
         </tr>";
     }
@@ -58,7 +58,7 @@ class ProjectViewer {
         $selectedTechs = $isEdit ? array_column($project['technologies'], 'id') : [];
 
         $html = "<h1 class='h3 mb-4 text-gray-800'>" . ($isEdit ? "Modifier" : "Ajouter") . " un projet</h1>";
-        $html .= "<form method='POST' enctype='multipart/form-data'>
+        $html .= "<form method='POST' enctype='multipart/form-data'>" . Csrf::field() . "
             <div class='form-group'>
                 <label>Titre</label>
                 <input type='text' name='titre' class='form-control' value='$titre'>
@@ -73,7 +73,8 @@ class ProjectViewer {
             </div>
             <div class='form-group'>
             <label>Image (fichier)</label>
-            <input type='file' name='image' class='form-control-file'>
+            <input type='file' name='image' class='form-control-file' accept='image/jpeg,image/png,image/gif,image/webp'>
+            <small class='form-text text-muted'>JPG, PNG, GIF ou WebP — 2 Mo maximum</small>
             </div>
             <div class='form-group'>
                 <label>Technologies</label><br>";
@@ -81,8 +82,8 @@ class ProjectViewer {
         foreach ($allTechs as $tech) {
             $checked = in_array($tech['id'], $selectedTechs) ? 'checked' : '';
             $html .= "<div class='form-check form-check-inline'>
-                        <input class='form-check-input' type='checkbox' name='technologies[]' value='{$tech['id']}' $checked>
-                        <label class='form-check-label'>{$tech['nom']}</label>
+                        <input class='form-check-input' type='checkbox' name='technologies[]' value='" . (int) $tech['id'] . "' $checked>
+                        <label class='form-check-label'>" . htmlspecialchars($tech['nom']) . "</label>
                       </div>";
         }
 

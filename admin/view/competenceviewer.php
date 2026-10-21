@@ -17,7 +17,7 @@ class CompetenceViewer {
                         <td>$techs</td>
                         <td>
                             <a href='?section=competences&action=edit&id={$c['id']}' class='btn btn-warning btn-sm'>Modifier</a>
-                            <a href='?section=competences&action=delete&id={$c['id']}' class='btn btn-danger btn-sm' onclick='return confirm(\"Supprimer ?\")'>Supprimer</a>
+                            " . SBAdminTemplate::deleteButton('competences', (int) $c['id']) . "
                         </td>
                       </tr>";
         }
@@ -33,7 +33,7 @@ class CompetenceViewer {
         $selectedTechs = $isEdit ? array_column($competence['technologies'], 'id') : [];
 
         $html = "<h1 class='h3 mb-4 text-gray-800'>" . ($isEdit ? "Modifier" : "Ajouter") . " une compétence</h1>";
-        $html .= "<form method='POST'>
+        $html .= "<form method='POST'>" . Csrf::field() . "
             <div class='form-group'>
                 <label>Nom</label>
                 <input type='text' name='nom' class='form-control' value='$nom'>
@@ -44,8 +44,8 @@ class CompetenceViewer {
         foreach ($allTechs as $tech) {
             $checked = in_array($tech['id'], $selectedTechs) ? 'checked' : '';
             $html .= "<div class='form-check form-check-inline'>
-                        <input class='form-check-input' type='checkbox' name='technologies[]' value='{$tech['id']}' $checked>
-                        <label class='form-check-label'>{$tech['nom']}</label>
+                        <input class='form-check-input' type='checkbox' name='technologies[]' value='" . (int) $tech['id'] . "' $checked>
+                        <label class='form-check-label'>" . htmlspecialchars($tech['nom']) . "</label>
                       </div>";
         }
 

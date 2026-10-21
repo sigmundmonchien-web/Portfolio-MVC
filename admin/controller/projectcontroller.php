@@ -110,12 +110,13 @@ case 'edit':
     }
 
             case 'delete':
-                if (isset($_GET['id'])) {
-                    $project = $this->manager->find($_GET['id']);
+                // Suppression uniquement par formulaire POST (jeton CSRF vérifié dans admin/index.php)
+                if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
+                    $project = $this->manager->find((int) $_POST['id']);
                     if (!empty($project['image']) && file_exists('uploads/' . $project['image'])) {
                         unlink('uploads/' . $project['image']);
                     }
-                    $this->manager->delete($_GET['id']);
+                    $this->manager->delete((int) $_POST['id']);
                 }
                 header('Location: ?action=list');
                 exit;

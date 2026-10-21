@@ -17,7 +17,7 @@ class TechnologieViewer {
                         <td>" . htmlspecialchars($t['nom']) . "</td>
                         <td>
                             <a href='?section=technologies&action=edit&id={$t['id']}' class='btn btn-warning btn-sm'>Modifier</a>
-                            <a href='?section=technologies&action=delete&id={$t['id']}' class='btn btn-danger btn-sm' onclick='return confirm(\"Supprimer ?\")'>Supprimer</a>
+                            " . SBAdminTemplate::deleteButton('technologies', (int) $t['id']) . "
                         </td>
                       </tr>";
         }
@@ -32,7 +32,7 @@ class TechnologieViewer {
         $nom = $isEdit ? htmlspecialchars($technologie['nom']) : '';
 
         $html = "<h1 class='h3 mb-4 text-gray-800'>" . ($isEdit ? "Modifier" : "Ajouter") . " une technologie</h1>";
-        $html .= "<form method='POST'>
+        $html .= "<form method='POST'>" . Csrf::field() . "
             <div class='form-group'>
                 <label>Nom</label>
                 <input type='text' name='nom' class='form-control' value='$nom'>

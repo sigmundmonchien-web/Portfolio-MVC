@@ -1,6 +1,17 @@
 <?php
 
 class SBAdminTemplate {
+
+    // Bouton "Supprimer" = petit formulaire POST avec jeton CSRF (jamais un simple lien GET)
+    public static function deleteButton(string $section, int $id, string $confirm = 'Supprimer ?'): string {
+        return "<form method='POST' action='?section=" . urlencode($section) . "&action=delete' class='d-inline'"
+             . " onsubmit='return confirm(" . htmlspecialchars(json_encode($confirm), ENT_QUOTES) . ")'>"
+             . Csrf::field()
+             . "<input type='hidden' name='id' value='" . $id . "'>"
+             . "<button type='submit' class='btn btn-danger btn-sm'>Supprimer</button>"
+             . "</form>";
+    }
+
     public function printPage($content, $title = "Tableau de bord") {
         //capture tout le htlm qui suit
         ob_start(); ?> 
@@ -9,6 +20,7 @@ class SBAdminTemplate {
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="robots" content="noindex, nofollow">
     <title><?= htmlspecialchars($title) ?></title>
     <link href="assets/sb-admin-2/vendor/fontawesome-free/css/all.min.css" rel="stylesheet">
     <link href="assets/sb-admin-2/css/sb-admin-2.min.css" rel="stylesheet">

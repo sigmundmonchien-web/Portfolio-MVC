@@ -13,12 +13,12 @@ class MessageViewer {
             $html .= "<tr>
                         <td>" . htmlspecialchars($m['nom']) . "</td>
                         <td><a href='mailto:" . htmlspecialchars($m['email']) . "'>" . htmlspecialchars($m['email']) . "</a></td>
-                        <td>" . htmlspecialchars($m['sujet']) . "</td>
+                        <td>" . htmlspecialchars($m['sujet'] ?? '') . "</td>
                         <td>" . nl2br(htmlspecialchars($m['message'])) . "</td>
                         <td>" . htmlspecialchars($m['date_envoi']) . "</td>
                         <td>
-                                    <a href='?section=messages&action=show&id={$m['id']}' class='btn btn-info btn-sm'>Voir</a>
-                            <a href='?section=messages&action=delete&id={$m['id']}' class='btn btn-danger btn-sm' onclick='return confirm(\"Supprimer ce message ?\")'>Supprimer</a>
+                                    <a href='?section=messages&action=show&id=" . (int) $m['id'] . "' class='btn btn-info btn-sm'>Voir</a>
+                            " . SBAdminTemplate::deleteButton('messages', (int) $m['id'], 'Supprimer ce message ?') . "
                         </td>
                       </tr>";
         }
@@ -33,7 +33,7 @@ class MessageViewer {
     $html .= "<div class='card p-4'>";
     $html .= "<p><strong>Nom :</strong> " . htmlspecialchars($msg['nom']) . "</p>";
     $html .= "<p><strong>Email :</strong> " . htmlspecialchars($msg['email']) . "</p>";
-    $html .= "<p><strong>Sujet :</strong> " . htmlspecialchars($msg['sujet']) . "</p>";
+    $html .= "<p><strong>Sujet :</strong> " . htmlspecialchars($msg['sujet'] ?? '') . "</p>";
     $html .= "<p><strong>Message :</strong><br>" . nl2br(htmlspecialchars($msg['message'])) . "</p>";
     $html .= "</div>";
 

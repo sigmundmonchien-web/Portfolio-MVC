@@ -48,8 +48,9 @@ class CompetenceController {
             }
 
         case 'delete':
-            if (isset($_GET['id'])) {
-                $this->manager->delete($_GET['id']);
+            // Suppression uniquement par formulaire POST (jeton CSRF vérifié dans admin/index.php)
+            if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
+                $this->manager->delete((int) $_POST['id']);
             }
             header('Location: ?section=competences&action=list');
             exit;

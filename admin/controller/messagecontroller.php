@@ -14,8 +14,9 @@ class MessageController {
 
         switch ($action) {
             case 'delete':
-                if (isset($_GET['id'])) {
-                    $this->manager->delete((int)$_GET['id']);
+                // Suppression uniquement par formulaire POST (jeton CSRF vérifié dans admin/index.php)
+                if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['id'])) {
+                    $this->manager->delete((int) $_POST['id']);
                 }
                 header('Location: ?section=messages&action=list');
                 exit;
@@ -26,14 +27,12 @@ class MessageController {
                 return $this->viewer->showList($messages);
 
             case 'show':
-               $id = $_GET['id'] ?? null;
-               if ($id) {
-               $msg = $this->manager->find($id);
-               return $this->viewer->showMessage($msg);
-              } else {
-              header('Location: ?section=messages&action=list');
-              exit;
-    }
+                $msg = $this->manager->find((int) ($_GET['id'] ?? 0));
+                if (!$msg) {
+                    header('Location: ?section=messages&action=list');
+                    exit;
+                }
+                return $this->viewer->showMessage($msg);
     
         }
     }
