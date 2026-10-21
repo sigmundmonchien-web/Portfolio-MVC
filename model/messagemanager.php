@@ -24,12 +24,39 @@ class MessageManager {
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    // créer un msg 
+    /*
+     * Valide un message de contact (formulaire du site ET API).
+     * Renvoie la liste des erreurs ; tableau vide = message valide.
+     * Le champ "website" est un pot de miel : invisible pour un humain,
+     * un robot qui remplit tous les champs le remplit aussi.
+     */
+    public static function validate(array $data): array {
+        $errors = [];
+        $name    = trim((string) ($data['nom'] ?? ''));
+        $email   = trim((string) ($data['email'] ?? ''));
+        $message = trim((string) ($data['message'] ?? ''));
 
-    public function create(string $name, string $email, string $message): void {
-    $stmt = $this->pdo->prepare("INSERT INTO messages (nom, email, message) VALUES (?, ?, ?)");
-    $stmt->execute([$name, $email, $message]);
-}
+        if (!empty($data['website'])) {
+            $errors[] = "Message refusé.";
+            return $errors;
+        }
+        if ($name === '' || mb_strlen($name) > 100) {
+            $errors[] = "Le nom est obligatoire (100 caractères maximum).";
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 255) {
+            $errors[] = "L'adresse email n'est pas valide.";
+        }
+        if (mb_strlen($message) < 10 || mb_strlen($message) > 5000) {
+            $errors[] = "Le message doit faire entre 10 et 5000 caractères.";
+        }
+        return $errors;
+    }
+
+    // Créer un message (à n'appeler qu'après validate())
+    public function create(string $name, string $email, string $message): bool {
+        $stmt = $this->pdo->prepare("INSERT INTO messages (nom, email, message) VALUES (?, ?, ?)");
+        return $stmt->execute([trim($name), trim($email), trim($message)]);
+    }
 
 
     // Supprimer un message

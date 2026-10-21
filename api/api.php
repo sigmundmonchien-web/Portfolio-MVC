@@ -10,6 +10,7 @@ require_once '../model/projectmanager.php';
 require_once '../model/competencemanager.php';
 require_once '../model/technologiemanager.php';
 require_once '../model/messagemanager.php';
+require_once '../model/throttle.php';
 
 $pdo = getPDO();
 
@@ -55,20 +56,35 @@ case 'POST':
         $data = $_POST; 
     }
 
-    if ($data && isset($data['nom'], $data['email'], $data['message'])) {
-        $mm = new MessageManager($pdo);
-
-        $success = $mm->create($data['nom'], $data['email'], $data['message']);
-
-        if ($success) {
-            echo json_encode(['success' => true, 'message' => 'Message créé avec succès']);
-        } else {
-            http_response_code(500);
-            echo json_encode(['success' => false, 'message' => 'Échec de la création du message']);
-        }
-    } else {
+    if (!is_array($data)) {
         http_response_code(400);
         echo json_encode(['success' => false, 'message' => 'Données invalides']);
+        break;
+    }
+
+    // Même règles que le formulaire du site : 5 messages par heure et par IP, validation, pot de miel
+    $throttle = new Throttle($pdo, 'contact', 5, 3600);
+    if ($throttle->isBlocked()) {
+        http_response_code(429);
+        echo json_encode(['success' => false, 'message' => "Trop de messages envoyés. Réessaie dans {$throttle->minutesLeft()} minutes."]);
+        break;
+    }
+
+    $errors = MessageManager::validate($data);
+    if ($errors) {
+        http_response_code(422);
+        echo json_encode(['success' => false, 'message' => 'Données invalides', 'errors' => $errors]);
+        break;
+    }
+
+    try {
+        (new MessageManager($pdo))->create($data['nom'], $data['email'], $data['message']);
+        $throttle->hit();
+        echo json_encode(['success' => true, 'message' => 'Message créé avec succès']);
+    } catch (Exception $e) {
+        error_log($e->getMessage());
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Échec de la création du message']);
     }
     break;
 

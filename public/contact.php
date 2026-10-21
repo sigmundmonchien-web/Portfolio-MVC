@@ -1,27 +1,37 @@
 <?php
 require_once __DIR__ . '/../model/pdo.php';
 require_once __DIR__ . '/../model/messagemanager.php';
+require_once __DIR__ . '/../model/throttle.php';
 require_once __DIR__ . '/view/PublicTemplate.php';
 
 $success = false;
 $error = '';
+$old = ['nom' => '', 'email' => '', 'message' => ''];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $name = trim($_POST['name'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $message = trim($_POST['message'] ?? '');
+    $old = [
+        'nom'     => trim($_POST['name'] ?? ''),
+        'email'   => trim($_POST['email'] ?? ''),
+        'message' => trim($_POST['message'] ?? ''),
+        'website' => $_POST['website'] ?? '',
+    ];
+    $pdo = getPDO();
+    $throttle = new Throttle($pdo, 'contact', 5, 3600); // 5 messages par heure et par IP
 
-    if ($name && $email && $message) {
-        try {
-            $pdo = getPDO();
-            $manager = new MessageManager($pdo);
-            $manager->create($name, $email, $message);
-            $success = true;
-        } catch (Exception $e) {
-            $error = "Une erreur est survenue : " . $e->getMessage();
-        }
+    if ($throttle->isBlocked()) {
+        $error = "Trop de messages envoyés. Réessaie dans {$throttle->minutesLeft()} minutes.";
+    } elseif ($errors = MessageManager::validate($old)) {
+        $error = implode(' ', $errors);
     } else {
-        $error = "Tous les champs sont requis.";
+        try {
+            (new MessageManager($pdo))->create($old['nom'], $old['email'], $old['message']);
+            $throttle->hit();
+            $success = true;
+            $old = ['nom' => '', 'email' => '', 'message' => ''];
+        } catch (Exception $e) {
+            error_log($e->getMessage()); // le détail technique va dans les logs, pas à l'écran
+            $error = "Une erreur est survenue, ton message n'a pas pu être envoyé.";
+        }
     }
 }
 
@@ -51,13 +61,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <form method="POST">
                 <label for="name">Nom :</label>
-                <input type="text" id="name" name="name" required>
+                <input type="text" id="name" name="name" maxlength="100" value="<?= htmlspecialchars($old['nom']) ?>" required>
 
                 <label for="email">Email :</label>
-                <input type="email" id="email" name="email" required>
+                <input type="email" id="email" name="email" maxlength="255" value="<?= htmlspecialchars($old['email']) ?>" required>
 
                 <label for="message">Message :</label>
-                <textarea id="message" name="message" rows="5" required></textarea>
+                <textarea id="message" name="message" rows="5" minlength="10" maxlength="5000" required><?= htmlspecialchars($old['message']) ?></textarea>
+
+                <!-- Pot de miel anti-spam : caché aux humains, ne pas remplir -->
+                <div style="position:absolute;left:-10000px;" aria-hidden="true">
+                    <label for="website">Ne pas remplir</label>
+                    <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+                </div>
 
                 <button type="submit" class="btn">Envoyer</button>
             </form>
