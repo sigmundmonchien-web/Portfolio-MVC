@@ -1,0 +1,9 @@
+# Sécurité (serveurs Apache) : ce dossier ne contient que des images.
+# Même si un fichier piégé y arrivait, il ne pourrait pas être exécuté comme script.
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+Options -ExecCGI -Indexes

@@ -1,8 +1,24 @@
 <?php
 
+/*
+ * Upload d'images sécurisé :
+ * - vérifie le VRAI type du fichier (son contenu), pas seulement l'extension :
+ *   un "photo.jpg" qui contient du PHP est refusé
+ * - vérifie que c'est une image lisible
+ * - donne au fichier un nom aléatoire avec l'extension correspondant à son vrai type
+ *   (le nom d'origine, choisi par l'utilisateur, n'est jamais réutilisé)
+ */
 class FileUploader {
-    private const MAX_SIZE = 2 * 1024 * 1024;
-    private const ALLOWED_EXT = ['jpg', 'jpeg', 'png', 'gif'];
+    private const MAX_SIZE = 2 * 1024 * 1024; // 2 Mo
+
+    // Types autorisés => extension donnée au fichier enregistré
+    private const ALLOWED_TYPES = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/gif'  => 'gif',
+        'image/webp' => 'webp',
+    ];
+
     private string $error = '';
     private string $fieldName;
 
@@ -15,45 +31,53 @@ class FileUploader {
     }
 
     public function isValid(): bool {
-        if (!isset($_FILES[$this->fieldName])) {
+        if (!isset($_FILES[$this->fieldName]) || is_array($_FILES[$this->fieldName]['error'])) {
             $this->error = "Aucun fichier reçu";
             return false;
         }
-        
+
         $file = $_FILES[$this->fieldName];
-        
+
         if ($file['error'] !== UPLOAD_ERR_OK) {
             $this->error = match($file['error']) {
-                UPLOAD_ERR_INI_SIZE => "Fichier trop volumineux (limite serveur)",
-                UPLOAD_ERR_FORM_SIZE => "Fichier trop volumineux (limite formulaire)",
-                UPLOAD_ERR_PARTIAL => "Téléchargement partiel",
+                UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => "Fichier trop volumineux",
+                UPLOAD_ERR_PARTIAL => "Téléchargement partiel, réessaie",
                 UPLOAD_ERR_NO_FILE => "Aucun fichier téléchargé",
-                UPLOAD_ERR_NO_TMP_DIR => "Dossier temporaire manquant",
-                UPLOAD_ERR_CANT_WRITE => "Erreur d'écriture disque",
-                UPLOAD_ERR_EXTENSION => "Extension bloquée",
-                default => "Erreur inconnue (code: {$file['error']})"
+                default => "Erreur serveur pendant l'envoi (code {$file['error']})"
             };
             return false;
         }
-        
-        return $this->validateSize($file) && $this->validateExtension($file);
-    }
 
-    private function validateSize(array $file): bool {
+        // Le fichier doit bien venir d'un envoi de formulaire
+        if (!is_uploaded_file($file['tmp_name'])) {
+            $this->error = "Fichier invalide";
+            return false;
+        }
+
         if ($file['size'] > self::MAX_SIZE) {
-            $this->error = "Taille max dépassée (". round(self::MAX_SIZE/1024). " Ko max)";
+            $this->error = "Taille max dépassée (" . round(self::MAX_SIZE / 1024 / 1024) . " Mo)";
             return false;
         }
+
+        if ($this->detectType($file['tmp_name']) === null) {
+            $this->error = "Format invalide. Formats acceptés : JPG, PNG, GIF, WebP";
+            return false;
+        }
+
         return true;
     }
 
-    private function validateExtension(array $file): bool {
-        $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, self::ALLOWED_EXT)) {
-            $this->error = "Format invalide. Formats acceptés: " . implode(', ', self::ALLOWED_EXT);
-            return false;
+    // Type réel lu dans le contenu du fichier, ou null s'il n'est pas autorisé
+    private function detectType(string $path): ?string {
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($path);
+        if (!isset(self::ALLOWED_TYPES[$mime])) {
+            return null;
         }
-        return true;
+        // Double contrôle : le fichier doit être une image réellement décodable
+        if (@getimagesize($path) === false) {
+            return null;
+        }
+        return $mime;
     }
 
     public function save(string $targetDir = '.'): ?string {
@@ -62,17 +86,20 @@ class FileUploader {
         }
 
         $file = $_FILES[$this->fieldName];
-        
-        if (!is_dir($targetDir) && !mkdir($targetDir, 0777, true) && !is_dir($targetDir)) {
-            $this->error = "Impossible de créer le dossier: $targetDir";
+
+        if (!is_dir($targetDir) && !mkdir($targetDir, 0755, true) && !is_dir($targetDir)) {
+            $this->error = "Impossible de créer le dossier d'upload";
             return null;
         }
 
-        $newName = uniqid() . '_' . $file['name'];
+        $extension = self::ALLOWED_TYPES[$this->detectType($file['tmp_name'])];
+        $newName = bin2hex(random_bytes(16)) . '.' . $extension;
         $fullPath = rtrim($targetDir, '/') . '/' . $newName;
 
-        return move_uploaded_file($file['tmp_name'], $fullPath)
-            ? $newName
-            : null;
+        if (!move_uploaded_file($file['tmp_name'], $fullPath)) {
+            $this->error = "Impossible d'enregistrer le fichier";
+            return null;
+        }
+        return $newName;
     }
 }
