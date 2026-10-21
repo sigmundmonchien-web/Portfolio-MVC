@@ -1,5 +1,3 @@
-
-
 <?php
 
 //View (HTML + design)

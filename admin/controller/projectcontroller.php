@@ -94,8 +94,8 @@ case 'edit':
             }
 
             // Suppression de l'ancienne image si elle existe
-            if (!empty($project['image']) && file_exists($project['image'])) {
-                unlink($project['image']);
+            if (!empty($project['image']) && file_exists('uploads/' . $project['image'])) {
+                unlink('uploads/' . $project['image']);
             }
 
             $data['image'] = $newImagePath;
@@ -112,8 +112,8 @@ case 'edit':
             case 'delete':
                 if (isset($_GET['id'])) {
                     $project = $this->manager->find($_GET['id']);
-                    if (!empty($project['image']) && file_exists($project['image'])) {
-                        unlink($project['image']);
+                    if (!empty($project['image']) && file_exists('uploads/' . $project['image'])) {
+                        unlink('uploads/' . $project['image']);
                     }
                     $this->manager->delete($_GET['id']);
                 }

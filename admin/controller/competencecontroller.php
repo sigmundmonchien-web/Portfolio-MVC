@@ -1,6 +1,4 @@
-
-
-    <?php
+<?php
 
 class CompetenceController {
     private $manager;
@@ -13,7 +11,6 @@ class CompetenceController {
 
     public function handleRequest() {
     $action = $_GET['action'] ?? 'list';
-    echo "<!-- ACTION = $action -->";
 
 
     switch ($action) {
@@ -25,7 +22,7 @@ class CompetenceController {
                 ];
                 $this->manager->insert($data, $selectedTechs);
                 // Rediriger sans rien retourner (OK)
-                header('Location: ?section=competences?action=list');
+                header('Location: ?section=competences&action=list');
                 exit;
             } else {
                 $alltechs = $this->manager->getAllTechnologies();
@@ -35,14 +32,14 @@ class CompetenceController {
         case 'edit':
             $id = $_GET['id'] ?? null;
             if (!$id) {
-                header('Location: ?section=competences?action=list');
+                header('Location: ?section=competences&action=list');
                 exit;
             }
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $selectedTechs = $_POST['technologies'] ?? [];
                   $data = ['nom' => $_POST['nom']];
                 $this->manager->update($id, $data, $selectedTechs);
-                header('Location: ?section=competences?action=list');
+                header('Location: ?section=competences&action=list');
                 exit;
             } else {
                 $competences = $this->manager->find($id);
@@ -54,7 +51,7 @@ class CompetenceController {
             if (isset($_GET['id'])) {
                 $this->manager->delete($_GET['id']);
             }
-            header('Location: ?section=competences?action=list');
+            header('Location: ?section=competences&action=list');
             exit;
 
         case 'list':

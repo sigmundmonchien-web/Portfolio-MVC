@@ -1,4 +1,3 @@
-
 <?php
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -21,7 +20,7 @@ switch ($_SERVER['REQUEST_METHOD']) {
         case 'p':
           $pm = new ProjectManager($pdo);
           if (isset($_GET['id'])) {
-            echo json_encode($pm->findOne((int)$_GET['id']));
+            echo json_encode($pm->find((int)$_GET['id']));
           } elseif (isset($_GET['techno'])) {
             echo json_encode($pm->findAllByTechno($_GET['techno']));
           } else {

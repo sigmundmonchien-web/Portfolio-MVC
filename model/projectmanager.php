@@ -28,6 +28,23 @@ class ProjectManager {
         return $projects;
     }
 
+    // Projets qui utilisent une technologie donnée (par son nom), pour l'API ?what=p&techno=...
+    public function findAllByTechno(string $techno): array {
+        $stmt = $this->pdo->prepare("
+            SELECT DISTINCT r.* FROM realisations r
+            JOIN realisations_technologies rt ON rt.realisation_id = r.id
+            JOIN technologies t ON t.id = rt.technologie_id
+            WHERE t.nom = ?
+            ORDER BY r.date DESC
+        ");
+        $stmt->execute([$techno]);
+        $projects = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($projects as &$p) {
+            $p['technologies'] = $this->getTechnologiesForProject($p['id']);
+        }
+        return $projects;
+    }
+
     public function find($id) {
         $stmt = $this->pdo->prepare("SELECT * FROM realisations WHERE id = ?");
         $stmt->execute([$id]);
@@ -52,6 +69,8 @@ class ProjectManager {
     }
 
     public function delete($id) {
+        // Supprimer d'abord les liaisons, sinon elles restent orphelines
+        $this->pdo->prepare("DELETE FROM realisations_technologies WHERE realisation_id = ?")->execute([$id]);
         $this->pdo->prepare("DELETE FROM realisations WHERE id = ?")->execute([$id]);
     }
 

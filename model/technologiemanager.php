@@ -1,5 +1,3 @@
-
-
 <?php
 //Model (SQL + requêtes)
 
