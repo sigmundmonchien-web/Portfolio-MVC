@@ -1,7 +1,6 @@
-
-
 <?php 
-define('BASE_URL', '/portfoliodynamique/');
+require_once 'model/config.php';
+define('BASE_URL', config('base_url'));
 require_once 'public/view/PublicTemplate.php';
 
 // Connexion DB

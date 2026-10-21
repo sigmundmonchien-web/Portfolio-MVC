@@ -1,0 +1,9 @@
+# Identifiants et secrets (seulement le config.php à la racine)
+/config.php
+.env
+
+# Système / éditeur
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

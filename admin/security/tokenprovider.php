@@ -5,9 +5,22 @@
 
 
 
+require_once __DIR__ . '/../../model/config.php';
+
 class TokenProvider
 {
-    private const SECRET_KEY = "Secret secret";
+    private string $secretKey;
+
+    public function __construct()
+    {
+        // La clé vient de config.php : sans elle, n'importe qui pourrait fabriquer un token valide
+        $secret = config('jwt_secret');
+        if (empty($secret) || strlen($secret) < 32) {
+            http_response_code(500);
+            die('Configuration : jwt_secret manquant ou trop court (32 caractères minimum) dans config.php.');
+        }
+        $this->secretKey = $secret;
+    }
 
     // Encodage Base64 sécurisé pour URL
     private function base64url_encode(string $data): string
@@ -25,7 +38,7 @@ class TokenProvider
     private function getSignature(string $header, string $payload): string
     {
         $string = $header . '.' . $payload;
-        $binSign = hash_hmac('sha256', $string, self::SECRET_KEY, true);
+        $binSign = hash_hmac('sha256', $string, $this->secretKey, true);
         return $this->base64url_encode($binSign);
     }
 
