@@ -242,6 +242,8 @@ nav a.active::after {
   height: 100%;
   z-index: 1;
   overflow: hidden;
+  border-left:#001EFF 1px solid;
+  border-right:#001EFF 1px solid;
 }
 
 .hero-image::before {
@@ -251,15 +253,6 @@ nav a.active::after {
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(
-    to right,
-    rgba(0,0,0,0.4) 0%,
-    rgba(0,0,0,0.2) 5%,
-    rgba(0,0,0,0) 15%,
-    rgba(0,0,0,0) 85%,
-    rgba(0,0,0,0.2) 95%,
-    rgba(0,0,0,0.4) 100%
-  );
   z-index: 2;
   pointer-events: none;
 }
@@ -269,8 +262,7 @@ nav a.active::after {
   height: 100%;
   margin-left: -40px;
   object-fit: cover;
-  filter: blur(0.4px) brightness(0.93);
-  transform: scale(1.03);
+  
 }
 
 /* À propos */

@@ -1,15 +1,17 @@
 
 
 <?php 
+define('BASE_URL', '/portfoliodynamique/');
 require_once 'public/view/PublicTemplate.php';
 
 // Connexion DB
 require_once 'model/pdo.php';
+$pdo = getPDO();
 require_once 'model/projectmanager.php';
 require_once 'model/competencemanager.php';
 require_once 'model/messagemanager.php';
 
-$template = new PublicTemplate();
+$template = new PublicTemplate(BASE_URL);
 $page = isset($_GET['page']) ? $_GET['page'] : 'home'; 
 
 ob_start();
@@ -24,7 +26,7 @@ switch ($page) {
         require 'public/index.php';
 }
 
-$pdo = getPDO();
+
 
 
 

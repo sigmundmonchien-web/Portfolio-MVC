@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__.'/../model/pdo.php';
 require_once __DIR__.'/../model/competencemanager.php';
+//require_once __DIR__.
 
 
 $pdo = getPDO();

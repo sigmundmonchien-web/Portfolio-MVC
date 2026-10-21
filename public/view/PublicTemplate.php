@@ -1,5 +1,9 @@
 <?php
 class PublicTemplate {
+  private $baseUrl;
+    public function __construct(string $baseUrl = '/portfoliodynamique/') {
+        $this->baseUrl = $baseUrl;
+    }
     public function render(string $content, string $title = "Suzon Alberty | Portfolio"): string {
         ob_start(); ?>
 <!DOCTYPE html>
@@ -9,13 +13,13 @@ class PublicTemplate {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Portfolio de Suzon Alberty, développeuse web">
   <title><?= htmlspecialchars($title) ?></title>
-  <link rel="stylesheet" href="style/style.css">
+  <link rel="stylesheet" href="<?= $this->baseUrl ?>public/style/style.css">
 </head>
 
 <body>
   <header>
-    <a href="index.php" class="mylogo">
-      <img src="assets/logo-initiales.svg" alt="Retour à l'accueil - Logo avec initiales">
+    <a href="<?= $this->baseUrl ?>" class="mylogo">
+      <img src="/assets/logo-initiales.svg" alt="Retour à l'accueil - Logo avec initiales">
     </a>
 
     <input type="checkbox" id="menu-toggle" class="menu-toggle">
@@ -27,11 +31,11 @@ class PublicTemplate {
 
     <nav>
       <ul>
-        <li><a href="?page=home" class="active">Accueil</a></li>
-        <li><a href="?page=about">À propos</a></li>
-        <li><a href="?page=services">Services</a></li>
-        <li><a href="?page=portfolio">Portfolio</a></li>
-        <li><a href="?page=contact">Contact</a></li>
+        <li><a href="<?= $this->baseUrl ?>">Accueil</a></li>
+        <li><a href="<?= $this->baseUrl ?>?page=about">À propos</a></li>
+        <li><a href="<?= $this->baseUrl ?>?page=services">Services</a></li>
+        <li><a href="<?= $this->baseUrl ?>?page=portfolio">Portfolio</a></li>
+        <li><a href="<?= $this->baseUrl ?>?page=contact">Contact</a></li>
         
 
       </ul>

@@ -1,5 +1,5 @@
 <?php
-require_once 'view/PublicTemplate.php';
+require_once __DIR__ .'/view/PublicTemplate.php';
 
 
 ?>
@@ -26,7 +26,7 @@ require_once 'view/PublicTemplate.php';
     </div>
     
     <div class="aboutme-photo">
-        <img src="assets/photo.jpg" alt="Photo de Suzon Alberty">
+        <img src="/assets/photo.jpg" alt="Photo de Suzon Alberty">
     </div>
 </section>
 

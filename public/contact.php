@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../model/pdo.php';
 require_once __DIR__ . '/../model/messagemanager.php';
+require_once __DIR__ . '/view/PublicTemplate.php';
 
 $success = false;
 $error = '';

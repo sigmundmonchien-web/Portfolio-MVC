@@ -7,7 +7,7 @@
 
 class TokenProvider
 {
-    private const string SECRET_KEY = "Secret secret";
+    private const SECRET_KEY = "Secret secret";
 
     // Encodage Base64 sécurisé pour URL
     private function base64url_encode(string $data): string
