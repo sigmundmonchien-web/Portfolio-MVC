@@ -1,20 +1,16 @@
 <?php
-// AFFICHAGE DES ERREURS pour déboguer
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
 // Partie ADMIN - index.php
-// Connexion BD
+// Connexion BD (charge aussi config.php, qui gère l'affichage des erreurs via 'debug')
 require_once __DIR__ . '/../model/pdo.php';
 
-// SÉCURITÉ : Vérifie le token JWT
+// SÉCURITÉ : Vérifie le token JWT — sans connexion valide, retour au formulaire de login
 require_once __DIR__ . '/security/tokenprovider.php';
 require_once __DIR__ . '/security/security.php';
-/*$security = new Security(new TokenProvider());
+$security = new Security(new TokenProvider());
 if (!$security->isLoggedIn()) {
-    header('Location: /admin/security/login.php');
+    header('Location: security/login.php');
     exit;
-}*/
+}
 
 // Connexion à la base de données
 $pdo = getPDO();
