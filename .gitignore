@@ -2,6 +2,14 @@
 /config.php
 .env
 
+# Dépendances Composer (recréées avec "composer install")
+/vendor/
+
+# Images envoyées depuis l'admin : ce sont des données, pas du code
+/public/uploads/*
+!/public/uploads/.htaccess
+!/public/uploads/.gitkeep
+
 # Système / éditeur
 .DS_Store
 Thumbs.db

@@ -19,7 +19,8 @@ return [
     //   php -r "echo bin2hex(random_bytes(32));"
     'jwt_secret' => '',
 
-    // Chemin du site depuis la racine du domaine (avec / au début et à la fin)
+    // Chemin du dossier public/ depuis la racine du domaine (avec / au début et à la fin).
+    // '/' si le domaine pointe directement sur public/ (recommandé, et en local avec php -S ... -t public)
     'base_url' => '/',
 
     // true en local pour voir les erreurs PHP, false en ligne
