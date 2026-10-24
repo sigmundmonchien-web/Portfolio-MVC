@@ -4,7 +4,7 @@ API et administration de mon portfolio, en PHP natif organisé en MVC.
 
 - **Site public** : accueil, à propos, services, portfolio, contact
 - **Administration** : gestion des projets, compétences, technologies et messages reçus (template SB Admin 2)
-- **API JSON** : données consommées par les fronts [Portfolio-React](https://github.com/sigmundmonchien-web/Portfolio-React) et [Portfolio-Angular](https://github.com/sigmundmonchien-web/Portfolio-Angular)
+- **API JSON** (`/api/v1`) : données consommées par le front [Portfolio-React](https://github.com/sigmundmonchien-web/Portfolio-React)
 
 ## Structure
 
@@ -17,7 +17,6 @@ public/              ← SEULE racine web
   index.php          site public (?page=…)
   admin/             index.php (routeur protégé), login.php, logout.php, sb-admin-2/
   api/v1/            API JSON (index.php + .htaccess)
-  api/api.php        ancienne API, dépréciée
   assets/            CSS et images du site
   uploads/           images des projets (non versionnées)
 src/
@@ -126,10 +125,6 @@ const response = await fetch(`${API_URL}/messages`, {
 const body = await response.json()
 if (!response.ok) console.log(body.error.message, body.error.details)
 ```
-
-### Ancienne API
-
-`api/api.php?what=…` reste disponible pour les fronts qui l'utilisent encore, mais elle est **dépréciée** (en-tête `Deprecation: true`) et sera supprimée une fois le front React passé à la v1.
 
 ## Technologies
 
