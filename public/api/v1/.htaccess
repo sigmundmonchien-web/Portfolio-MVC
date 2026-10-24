@@ -1,0 +1,6 @@
+# Apache : toutes les adresses /api/v1/... sont traitées par index.php
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>

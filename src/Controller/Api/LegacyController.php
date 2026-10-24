@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace App\Controller;
+namespace App\Controller\Api;
 
 use App\Core\Throttle;
 use App\Model\CompetenceManager;
@@ -10,17 +10,16 @@ use App\Model\ProjectManager;
 use App\Model\TechnologyManager;
 
 /*
- * API JSON consommée par les fronts (React, Angular).
+ * ANCIENNE API (api/api.php), conservée telle quelle pour les fronts qui l'utilisent encore.
+ * DÉPRÉCIÉE : utiliser l'API v1 (api/v1/...). À supprimer quand le front React sera passé à la v1.
  *   GET  api/api.php?what=p              → projets
  *   GET  api/api.php?what=p&id=3         → un projet
  *   GET  api/api.php?what=p&techno=PHP   → projets d'une technologie
  *   GET  api/api.php?what=c              → compétences
  *   GET  api/api.php?what=t              → technologies
  *   POST api/api.php  {nom, email, message} → message de contact
- * (format des réponses inchangé pour rester compatible avec les fronts existants ;
- *  l'harmonisation des codes d'erreur est prévue à l'étape 4)
  */
-final class ApiController
+final class LegacyController
 {
     public function handle(): never
     {

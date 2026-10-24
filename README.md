@@ -16,7 +16,8 @@ database/            schema.sql (nouvelle base) + migrations/
 public/              ← SEULE racine web
   index.php          site public (?page=…)
   admin/             index.php (routeur protégé), login.php, logout.php, sb-admin-2/
-  api/api.php        API JSON
+  api/v1/            API JSON (index.php + .htaccess)
+  api/api.php        ancienne API, dépréciée
   assets/            CSS et images du site
   uploads/           images des projets (non versionnées)
 src/
@@ -24,7 +25,8 @@ src/
   Security/          TokenProvider (JWT), Auth (cookie httponly)
   Model/             un Manager par table : requêtes SQL uniquement
   Service/           FileUploader
-  Controller/        SiteController, ApiController, Admin/… (un contrôleur par section)
+  Http/              JsonResponse, Cors
+  Controller/        SiteController, Api/V1Controller, Admin/… (un contrôleur par section)
 templates/           site/… et admin/… : HTML uniquement, données échappées avec e()
 ```
 
@@ -45,8 +47,8 @@ Chaque requête suit le même chemin : **point d'entrée** (`public/…`) → **
 4. **Lancer en local** : `php -S localhost:8000 -t public`
    - site : http://localhost:8000
    - admin : http://localhost:8000/admin/
-   - API : http://localhost:8000/api/api.php?what=p
-5. **En ligne** : faire pointer la racine du domaine sur `public/`.
+   - API : http://localhost:8000/api/v1/projects
+5. **En ligne** : faire pointer la racine du domaine sur `public/` (Apache : `mod_rewrite` et `AllowOverride All` pour l'API), et renseigner `public_url` et `cors_origins` dans `config.php`.
 
 Composer est optionnel : `composer install` active son autoloader, sinon un autoloader intégré prend le relais.
 
@@ -58,19 +60,76 @@ Composer est optionnel : `composer install` active son autoloader, sinon un auto
 - Upload : type réel de l'image vérifié, nom de fichier aléatoire, scripts bloqués dans `uploads/`
 - Mots de passe hashés (`password_hash`), données affichées échappées, requêtes préparées
 - `config.php`, `src/` et `templates/` hors de la racine web
+- API : seuls les sites listés dans `cors_origins` peuvent l'appeler depuis un navigateur
 
-## API
+## API v1
 
-| Requête | Réponse |
+Adresse de base : `/api/v1`. Toutes les réponses sont en JSON.
+
+| Requête | Succès | Erreurs possibles |
+| --- | --- | --- |
+| `GET /projects` | 200, liste des projets | |
+| `GET /projects?technology=PHP` | 200, projets qui utilisent cette technologie (liste vide si aucun) | 400 |
+| `GET /projects/{id}` | 200, un projet | 404 |
+| `GET /competences` | 200, compétences avec leurs technologies | |
+| `GET /technologies` | 200, technologies | |
+| `POST /messages` | 201, message enregistré | 400, 415, 422, 429 |
+
+### Format des réponses
+
+Succès :
+
+```json
+{
+  "data": {
+    "id": 1,
+    "titre": "Portfolio Nocturne",
+    "description": "Refonte du portfolio en React",
+    "date": "2026-10-01",
+    "image": "3f9a….png",
+    "image_url": "https://exemple.be/uploads/3f9a….png",
+    "technologies": [{ "id": 2, "nom": "React" }]
+  }
+}
+```
+
+Erreur :
+
+```json
+{
+  "error": {
+    "status": 422,
+    "message": "Le message contient des erreurs.",
+    "details": ["L'adresse email n'est pas valide."]
+  }
+}
+```
+
+| Code | Signification |
 | --- | --- |
-| `GET api/api.php?what=p` | tous les projets, avec leurs technologies |
-| `GET api/api.php?what=p&id=3` | un projet |
-| `GET api/api.php?what=p&techno=PHP` | les projets qui utilisent une technologie |
-| `GET api/api.php?what=c` | les compétences |
-| `GET api/api.php?what=t` | les technologies |
-| `POST api/api.php` (JSON `nom`, `email`, `message`) | enregistre un message de contact |
+| 400 | requête mal formée (JSON invalide, paramètre incorrect) |
+| 404 | adresse ou projet introuvable |
+| 405 | méthode non autorisée (l'en-tête `Allow` liste les méthodes acceptées) |
+| 415 | `POST` qui n'est pas en JSON |
+| 422 | données invalides (`details` liste les problèmes) |
+| 429 | trop de messages : 5 par heure et par IP (en-tête `Retry-After` en secondes) |
+| 500 | erreur interne |
 
-Les images des projets sont servies à l'adresse `uploads/<image>`.
+### Envoyer un message
+
+```js
+const response = await fetch(`${API_URL}/messages`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ nom, email, message }),
+})
+const body = await response.json()
+if (!response.ok) console.log(body.error.message, body.error.details)
+```
+
+### Ancienne API
+
+`api/api.php?what=…` reste disponible pour les fronts qui l'utilisent encore, mais elle est **dépréciée** (en-tête `Deprecation: true`) et sera supprimée une fois le front React passé à la v1.
 
 ## Technologies
 

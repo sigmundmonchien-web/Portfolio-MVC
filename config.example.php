@@ -23,6 +23,18 @@ return [
     // '/' si le domaine pointe directement sur public/ (recommandé, et en local avec php -S ... -t public)
     'base_url' => '/',
 
+    // Adresse publique complète du site, sans / final (sert à construire l'URL des images dans l'API).
+    // Laisser vide pour la déduire automatiquement de la requête.
+    // Exemple en ligne : 'https://api.mondomaine.be'
+    'public_url' => '',
+
+    // Sites autorisés à appeler l'API depuis un navigateur (CORS).
+    // En local, le front React tourne sur http://localhost:5173 (Vite).
+    // Ajouter l'adresse du portfolio en ligne quand il sera hébergé.
+    'cors_origins' => [
+        'http://localhost:5173',
+    ],
+
     // true en local pour voir les erreurs PHP, false en ligne
     'debug' => false,
 ];
