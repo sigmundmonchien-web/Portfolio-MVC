@@ -95,6 +95,11 @@ nav ul li a.active::after {
 }
 
 /* Menu hamburger */
+/* La case à cocher pilote l'ouverture du menu mobile : on la cache, l'icône hamburger (label) la coche */
+.menu-toggle {
+    display: none;
+}
+
 /* Nouveau style */
 .hamburger {
     cursor: pointer;

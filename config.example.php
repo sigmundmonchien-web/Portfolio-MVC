@@ -29,10 +29,11 @@ return [
     'public_url' => '',
 
     // Sites autorisés à appeler l'API depuis un navigateur (CORS).
-    // En local, le front React tourne sur http://localhost:5173 (Vite).
+    // En local : front React (Vite) sur le port 5173, front Angular (v1) sur le port 4200.
     // Ajouter l'adresse du portfolio en ligne quand il sera hébergé.
     'cors_origins' => [
         'http://localhost:5173',
+        'http://localhost:4200',
     ],
 
     // true en local pour voir les erreurs PHP, false en ligne
