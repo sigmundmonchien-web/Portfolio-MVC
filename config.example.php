@@ -28,6 +28,9 @@ return [
     // Exemple en ligne : 'https://api.mondomaine.be'
     'public_url' => '',
 
+    // Adresse du portfolio (front React), pour le lien "Voir le portfolio" de l'admin. Optionnel.
+    'site_url' => 'http://localhost:5173/portfolio-react/',
+
     // Sites autorisés à appeler l'API depuis un navigateur (CORS).
     // En local : front React (Vite) sur le port 5173, front Angular (v1) sur le port 4200.
     // Ajouter l'adresse du portfolio en ligne quand il sera hébergé.

@@ -43,9 +43,11 @@ unset($_SESSION['flash']);
         <?php endforeach; ?>
 
         <hr class="sidebar-divider">
-        <li class="nav-item">
-            <a class="nav-link" href="<?= e(url()) ?>" target="_blank"><i class="fas fa-external-link-alt"></i> <span>Voir le site</span></a>
-        </li>
+        <?php if ($siteUrl = App\Core\Config::get('site_url')): ?>
+            <li class="nav-item">
+                <a class="nav-link" href="<?= e($siteUrl) ?>" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> <span>Voir le portfolio</span></a>
+            </li>
+        <?php endif; ?>
         <li class="nav-item">
             <a class="nav-link" href="logout.php"><i class="fas fa-sign-out-alt"></i> <span>Se déconnecter</span></a>
         </li>

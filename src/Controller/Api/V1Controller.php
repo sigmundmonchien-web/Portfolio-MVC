@@ -105,6 +105,7 @@ final class V1Controller
         JsonResponse::data(array_map(fn(array $competence) => [
             'id'           => (int) $competence['id'],
             'nom'          => $competence['nom'],
+            'description'  => $competence['description'] ?: null,
             'technologies' => array_map([$this, 'presentTechnology'], $competence['technologies']),
         ], (new CompetenceManager())->findAll()));
     }
@@ -164,6 +165,9 @@ final class V1Controller
             'titre'        => $project['titre'],
             'description'  => $project['description'],
             'date'         => $project['date'],
+            'badge'        => $project['badge'] ?: null,
+            'lien_demo'    => $project['lien_demo'] ?: null,
+            'lien_code'    => $project['lien_code'] ?: null,
             'image'        => $project['image'] ?: null,
             'image_url'    => $project['image'] ? $this->publicUrl('uploads/' . rawurlencode($project['image'])) : null,
             'technologies' => array_map([$this, 'presentTechnology'], $project['technologies']),

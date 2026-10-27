@@ -18,9 +18,12 @@ final class ProjectManager
         $this->pdo = $pdo ?? Database::get();
     }
 
+    // Projets numérotés dans l'admin d'abord (1, 2, 3…), puis ceux à 0 (pas d'ordre choisi), du plus récent au plus ancien
+    private const ORDER = 'ordre = 0, ordre ASC, date DESC, id DESC';
+
     public function findAll(): array
     {
-        $projects = $this->pdo->query('SELECT * FROM portfolio_realisations ORDER BY date DESC')->fetchAll();
+        $projects = $this->pdo->query('SELECT * FROM portfolio_realisations ORDER BY ' . self::ORDER)->fetchAll();
         return $this->withTechnologies($projects);
     }
 
@@ -32,7 +35,7 @@ final class ProjectManager
             JOIN portfolio_realisations_technologies rt ON rt.realisation_id = r.id
             JOIN portfolio_technologies t ON t.id = rt.technologie_id
             WHERE t.nom = ?
-            ORDER BY r.date DESC
+            ORDER BY r.ordre = 0, r.ordre ASC, r.date DESC, r.id DESC
         ');
         $stmt->execute([$technology]);
         return $this->withTechnologies($stmt->fetchAll());
@@ -48,8 +51,11 @@ final class ProjectManager
 
     public function insert(array $data, array $technologyIds): int
     {
-        $stmt = $this->pdo->prepare('INSERT INTO portfolio_realisations (titre, description, date, image) VALUES (?, ?, ?, ?)');
-        $stmt->execute([$data['titre'], $data['description'], $data['date'], $data['image']]);
+        $stmt = $this->pdo->prepare('
+            INSERT INTO portfolio_realisations (titre, description, date, image, badge, lien_demo, lien_code, ordre)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ');
+        $stmt->execute($this->values($data));
         $id = (int) $this->pdo->lastInsertId();
         $this->linkTechnologies($id, $technologyIds);
         return $id;
@@ -57,9 +63,28 @@ final class ProjectManager
 
     public function update(int $id, array $data, array $technologyIds): void
     {
-        $stmt = $this->pdo->prepare('UPDATE portfolio_realisations SET titre = ?, description = ?, date = ?, image = ? WHERE id = ?');
-        $stmt->execute([$data['titre'], $data['description'], $data['date'], $data['image'], $id]);
+        $stmt = $this->pdo->prepare('
+            UPDATE portfolio_realisations
+            SET titre = ?, description = ?, date = ?, image = ?, badge = ?, lien_demo = ?, lien_code = ?, ordre = ?
+            WHERE id = ?
+        ');
+        $stmt->execute([...$this->values($data), $id]);
         $this->linkTechnologies($id, $technologyIds);
+    }
+
+    // Valeurs dans l'ordre des colonnes de insert()/update() ; champs optionnels à null par défaut
+    private function values(array $data): array
+    {
+        return [
+            $data['titre'],
+            $data['description'],
+            $data['date'] ?? null,
+            $data['image'] ?? null,
+            $data['badge'] ?? null,
+            $data['lien_demo'] ?? null,
+            $data['lien_code'] ?? null,
+            (int) ($data['ordre'] ?? 0),
+        ];
     }
 
     public function delete(int $id): void

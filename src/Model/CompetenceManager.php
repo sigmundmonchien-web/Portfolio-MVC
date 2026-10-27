@@ -20,7 +20,7 @@ final class CompetenceManager
 
     public function findAll(): array
     {
-        $competences = $this->pdo->query('SELECT * FROM portfolio_competences ORDER BY nom ASC')->fetchAll();
+        $competences = $this->pdo->query('SELECT * FROM portfolio_competences ORDER BY ordre = 0, ordre ASC, nom ASC')->fetchAll();
         return $this->withTechnologies($competences);
     }
 
@@ -34,7 +34,8 @@ final class CompetenceManager
 
     public function insert(array $data, array $technologyIds): int
     {
-        $this->pdo->prepare('INSERT INTO portfolio_competences (nom) VALUES (?)')->execute([$data['nom']]);
+        $this->pdo->prepare('INSERT INTO portfolio_competences (nom, description, ordre) VALUES (?, ?, ?)')
+            ->execute([$data['nom'], $data['description'] ?? null, (int) ($data['ordre'] ?? 0)]);
         $id = (int) $this->pdo->lastInsertId();
         $this->linkTechnologies($id, $technologyIds);
         return $id;
@@ -42,7 +43,8 @@ final class CompetenceManager
 
     public function update(int $id, array $data, array $technologyIds): void
     {
-        $this->pdo->prepare('UPDATE portfolio_competences SET nom = ? WHERE id = ?')->execute([$data['nom'], $id]);
+        $this->pdo->prepare('UPDATE portfolio_competences SET nom = ?, description = ?, ordre = ? WHERE id = ?')
+            ->execute([$data['nom'], $data['description'] ?? null, (int) ($data['ordre'] ?? 0), $id]);
         $this->linkTechnologies($id, $technologyIds);
     }
 

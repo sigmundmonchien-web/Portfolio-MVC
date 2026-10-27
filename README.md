@@ -1,10 +1,9 @@
 # Portfolio MVC
 
-API et administration de mon portfolio, en PHP natif organisé en MVC.
+Back-end de mon portfolio, en PHP natif organisé en MVC. Il ne sert aucune page publique : le site est le front [Portfolio-React](https://github.com/sigmundmonchien-web/Portfolio-React).
 
-- **Site public** : accueil, à propos, services, portfolio, contact
 - **Administration** : gestion des projets, compétences, technologies et messages reçus (template SB Admin 2)
-- **API JSON** (`/api/v1`) : données consommées par le front [Portfolio-React](https://github.com/sigmundmonchien-web/Portfolio-React)
+- **API JSON** (`/api/v1`) : données consommées par les fronts [Portfolio-React](https://github.com/sigmundmonchien-web/Portfolio-React) (v2) et [Portfolio-Angular](https://github.com/sigmundmonchien-web/Portfolio-Angular) (v1, démo)
 
 ## Structure
 
@@ -14,10 +13,9 @@ config.example.php   modèle de configuration (config.php n'est jamais commité)
 bin/                 create-admin.php : crée l'admin / change son mot de passe
 database/            schema.sql (nouvelle base) + migrations/
 public/              ← SEULE racine web
-  index.php          site public (?page=…)
+  index.php          racine : indique où sont l'API et l'admin
   admin/             index.php (routeur protégé), login.php, logout.php, sb-admin-2/
   api/v1/            API JSON (index.php + .htaccess)
-  assets/            CSS et images du site
   uploads/           images des projets (non versionnées)
 src/
   Core/              Config, Database, View, Csrf, Throttle
@@ -25,8 +23,8 @@ src/
   Model/             un Manager par table : requêtes SQL uniquement
   Service/           FileUploader
   Http/              JsonResponse, Cors
-  Controller/        SiteController, Api/V1Controller, Admin/… (un contrôleur par section)
-templates/           site/… et admin/… : HTML uniquement, données échappées avec e()
+  Controller/        Api/V1Controller, Admin/… (un contrôleur par section)
+templates/admin/     HTML de l'admin uniquement, données échappées avec e()
 ```
 
 Chaque requête suit le même chemin : **point d'entrée** (`public/…`) → **contrôleur** (lit la demande, valide) → **manager** (SQL) → **template** (affichage).
@@ -40,11 +38,12 @@ Chaque requête suit le même chemin : **point d'entrée** (`public/…`) → **
 ## Installation
 
 1. **Base de données** : importer `database/schema.sql` dans une base vide.
-   Base créée avant octobre 2026 (tables sans préfixe) : exécuter une fois `database/migrations/2026-10-prefixe-tables.sql`.
+   Base existante : exécuter une fois, dans l'ordre, les migrations de `database/migrations/` qui n'ont pas encore été appliquées :
+   - `2026-10-prefixe-tables.sql` : ajoute le préfixe `portfolio_` aux tables
+   - `2026-10-champs-nocturne.sql` : badge, liens et ordre des projets ; description et ordre des compétences
 2. **Configuration** : copier `config.example.php` en `config.php` et le remplir.
 3. **Compte admin** : `php bin/create-admin.php`
 4. **Lancer en local** : `php -S localhost:8000 -t public`
-   - site : http://localhost:8000
    - admin : http://localhost:8000/admin/
    - API : http://localhost:8000/api/v1/projects
 5. **En ligne** : faire pointer la racine du domaine sur `public/` (Apache : `mod_rewrite` et `AllowOverride All` pour l'API), et renseigner `public_url` et `cors_origins` dans `config.php`.
@@ -67,10 +66,10 @@ Adresse de base : `/api/v1`. Toutes les réponses sont en JSON.
 
 | Requête | Succès | Erreurs possibles |
 | --- | --- | --- |
-| `GET /projects` | 200, liste des projets | |
+| `GET /projects` | 200, liste des projets dans l'ordre choisi dans l'admin | |
 | `GET /projects?technology=PHP` | 200, projets qui utilisent cette technologie (liste vide si aucun) | 400 |
 | `GET /projects/{id}` | 200, un projet | 404 |
-| `GET /competences` | 200, compétences avec leurs technologies | |
+| `GET /competences` | 200, compétences avec leur description et leurs technologies | |
 | `GET /technologies` | 200, technologies | |
 | `POST /messages` | 201, message enregistré | 400, 415, 422, 429 |
 
@@ -85,6 +84,9 @@ Succès :
     "titre": "Portfolio Nocturne",
     "description": "Refonte du portfolio en React",
     "date": "2026-10-01",
+    "badge": "Projet personnel · 2026",
+    "lien_demo": null,
+    "lien_code": "https://github.com/sigmundmonchien-web/Portfolio-React",
     "image": "3f9a….png",
     "image_url": "https://exemple.be/uploads/3f9a….png",
     "technologies": [{ "id": 2, "nom": "React" }]

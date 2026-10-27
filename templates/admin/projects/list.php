@@ -5,12 +5,16 @@
 <div class="table-responsive">
     <table class="table table-bordered bg-white">
         <thead>
-        <tr><th>Titre</th><th>Description</th><th>Date</th><th>Technologies</th><th>Image</th><th>Actions</th></tr>
+        <tr><th>Ordre</th><th>Titre</th><th>Description</th><th>Date</th><th>Technologies</th><th>Image</th><th>Actions</th></tr>
         </thead>
         <tbody>
         <?php foreach ($projects as $project): ?>
             <tr>
-                <td><?= e($project['titre']) ?></td>
+                <td><?= (int) $project['ordre'] ?></td>
+                <td>
+                    <?= e($project['titre']) ?>
+                    <?php if (!empty($project['badge'])): ?><br><span class="badge badge-primary"><?= e($project['badge']) ?></span><?php endif; ?>
+                </td>
                 <td><?= nl2br(e($project['description'])) ?></td>
                 <td><?= e($project['date']) ?></td>
                 <td><?= e(implode(', ', array_column($project['technologies'], 'nom'))) ?></td>
@@ -30,7 +34,7 @@
             </tr>
         <?php endforeach; ?>
         <?php if (!$projects): ?>
-            <tr><td colspan="6" class="text-muted">Aucun projet pour l'instant.</td></tr>
+            <tr><td colspan="7" class="text-muted">Aucun projet pour l'instant.</td></tr>
         <?php endif; ?>
         </tbody>
     </table>

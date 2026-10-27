@@ -70,6 +70,10 @@ final class ProjectController extends AdminController
             'description' => $this->postString('description'),
             'date'        => $this->postString('date'),
             'image'       => $existing['image'] ?? '',
+            'badge'       => $this->postOptional('badge'),
+            'lien_demo'   => $this->postOptional('lien_demo'),
+            'lien_code'   => $this->postOptional('lien_code'),
+            'ordre'       => $this->postOrder(),
         ];
         $technologyIds = $this->idsFromPost('technologies');
 
@@ -86,6 +90,19 @@ final class ProjectController extends AdminController
         }
         if ($data['date'] === '') {
             $data['date'] = null;
+        }
+        if ($data['badge'] !== null && mb_strlen($data['badge']) > 60) {
+            $errors[] = 'Le badge doit faire 60 caractères maximum.';
+        }
+        if (!self::isValidUrl($data['lien_demo'])) {
+            $errors[] = 'Le lien de démo doit être une adresse complète (https://…).';
+        }
+        if (!self::isValidUrl($data['lien_code'])) {
+            $errors[] = 'Le lien du code doit être une adresse complète (https://…).';
+        }
+        if ($data['ordre'] === null) {
+            $errors[] = "L'ordre doit être un nombre entre 0 et 999.";
+            $data['ordre'] = $this->postString('ordre'); // réaffiché tel quel dans le formulaire
         }
 
         // Nouvelle image envoyée ?

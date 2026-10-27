@@ -10,7 +10,9 @@ CREATE TABLE portfolio_technologies (
 
 CREATE TABLE portfolio_competences (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    nom VARCHAR(255) NOT NULL
+    nom VARCHAR(255) NOT NULL,
+    description TEXT NULL,
+    ordre INT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE portfolio_competences_technologies (
@@ -25,8 +27,12 @@ CREATE TABLE portfolio_realisations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     titre VARCHAR(255) NOT NULL,
     description TEXT NOT NULL,
+    badge VARCHAR(60) NULL,          -- ex. "Stage · 2026"
     date DATE NULL,
-    image VARCHAR(255) NULL
+    image VARCHAR(255) NULL,
+    lien_demo VARCHAR(255) NULL,
+    lien_code VARCHAR(255) NULL,
+    ordre INT NOT NULL DEFAULT 0     -- ordre d'affichage : 1, 2, 3… en premier ; 0 = automatique (par date)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE portfolio_realisations_technologies (

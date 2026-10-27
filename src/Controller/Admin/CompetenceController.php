@@ -54,12 +54,27 @@ final class CompetenceController extends AdminController
         $this->requirePost();
 
         $id            = $this->idFromPost();
-        $data          = ['nom' => $this->postString('nom')];
+        $data = [
+            'nom'         => $this->postString('nom'),
+            'description' => $this->postOptional('description'),
+            'ordre'       => $this->postOrder(),
+        ];
         $technologyIds = $this->idsFromPost('technologies');
 
+        $errors = [];
         if ($data['nom'] === '' || mb_strlen($data['nom']) > 255) {
+            $errors[] = 'Le nom est obligatoire (255 caractères maximum).';
+        }
+        if ($data['description'] !== null && mb_strlen($data['description']) > 500) {
+            $errors[] = 'La description doit faire 500 caractères maximum.';
+        }
+        if ($data['ordre'] === null) {
+            $errors[] = "L'ordre doit être un nombre entre 0 et 999.";
+            $data['ordre'] = $this->postString('ordre');
+        }
+        if ($errors) {
             $formData = ['id' => $id ?: null, 'technologies' => array_map(fn($t) => ['id' => $t], $technologyIds)] + $data;
-            return $this->form($formData, ['Le nom est obligatoire (255 caractères maximum).']);
+            return $this->form($formData, $errors);
         }
 
         if ($id) {
