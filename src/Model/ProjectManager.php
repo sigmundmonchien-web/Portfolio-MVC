@@ -52,8 +52,9 @@ final class ProjectManager
     public function insert(array $data, array $technologyIds): int
     {
         $stmt = $this->pdo->prepare('
-            INSERT INTO portfolio_realisations (titre, description, date, image, badge, lien_demo, lien_code, ordre)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO portfolio_realisations
+                (titre, description, date, image, badge, lien_demo, lien_code, ordre, titre_en, description_en, badge_en)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         ');
         $stmt->execute($this->values($data));
         $id = (int) $this->pdo->lastInsertId();
@@ -65,7 +66,8 @@ final class ProjectManager
     {
         $stmt = $this->pdo->prepare('
             UPDATE portfolio_realisations
-            SET titre = ?, description = ?, date = ?, image = ?, badge = ?, lien_demo = ?, lien_code = ?, ordre = ?
+            SET titre = ?, description = ?, date = ?, image = ?, badge = ?, lien_demo = ?, lien_code = ?, ordre = ?,
+                titre_en = ?, description_en = ?, badge_en = ?
             WHERE id = ?
         ');
         $stmt->execute([...$this->values($data), $id]);
@@ -84,6 +86,9 @@ final class ProjectManager
             $data['lien_demo'] ?? null,
             $data['lien_code'] ?? null,
             (int) ($data['ordre'] ?? 0),
+            $data['titre_en'] ?? null,
+            $data['description_en'] ?? null,
+            $data['badge_en'] ?? null,
         ];
     }
 

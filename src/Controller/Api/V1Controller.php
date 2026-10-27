@@ -21,10 +21,17 @@ use App\Model\TechnologyManager;
  *   GET  /api/v1/technologies              → technologies
  *   POST /api/v1/messages                  → message de contact (JSON : nom, email, message)
  *
+ * Langue : ?lang=en sur les routes GET renvoie les textes anglais (titre, description, badge, nom),
+ * ou le texte français quand la traduction n'a pas été saisie. Par défaut : français.
+ *
  * Toutes les réponses sont en JSON : { "data": ... } ou { "error": { "status", "message", "details" } }.
  */
 final class V1Controller
 {
+    private const LANGUAGES = ['fr', 'en'];
+
+    private string $lang = 'fr';
+
     // [méthode HTTP, motif de l'adresse, méthode de ce contrôleur]
     private const ROUTES = [
         ['GET',  '#^/?$#',                 'index'],
@@ -43,6 +50,12 @@ final class V1Controller
         if ($method === 'OPTIONS') {
             JsonResponse::empty(204, ['Allow' => Cors::METHODS]);
         }
+
+        $lang = $_GET['lang'] ?? 'fr';
+        if (!is_string($lang) || !in_array($lang, self::LANGUAGES, true)) {
+            JsonResponse::error(400, 'Le paramètre "lang" doit valoir "fr" ou "en".');
+        }
+        $this->lang = $lang;
 
         $allowed = [];
         foreach (self::ROUTES as [$routeMethod, $pattern, $action]) {
@@ -72,6 +85,7 @@ final class V1Controller
                 'GET /projects', 'GET /projects?technology={nom}', 'GET /projects/{id}',
                 'GET /competences', 'GET /technologies', 'POST /messages',
             ],
+            'languages' => self::LANGUAGES,
         ]);
     }
 
@@ -104,8 +118,8 @@ final class V1Controller
     {
         JsonResponse::data(array_map(fn(array $competence) => [
             'id'           => (int) $competence['id'],
-            'nom'          => $competence['nom'],
-            'description'  => $competence['description'] ?: null,
+            'nom'          => $this->localized($competence, 'nom'),
+            'description'  => $this->localized($competence, 'description'),
             'technologies' => array_map([$this, 'presentTechnology'], $competence['technologies']),
         ], (new CompetenceManager())->findAll()));
     }
@@ -162,16 +176,25 @@ final class V1Controller
     {
         return [
             'id'           => (int) $project['id'],
-            'titre'        => $project['titre'],
-            'description'  => $project['description'],
+            'titre'        => $this->localized($project, 'titre'),
+            'description'  => $this->localized($project, 'description'),
             'date'         => $project['date'],
-            'badge'        => $project['badge'] ?: null,
+            'badge'        => $this->localized($project, 'badge'),
             'lien_demo'    => $project['lien_demo'] ?: null,
             'lien_code'    => $project['lien_code'] ?: null,
             'image'        => $project['image'] ?: null,
             'image_url'    => $project['image'] ? $this->publicUrl('uploads/' . rawurlencode($project['image'])) : null,
             'technologies' => array_map([$this, 'presentTechnology'], $project['technologies']),
         ];
+    }
+
+    // Texte dans la langue demandée : champ "<nom>_en" en anglais, repli sur le français s'il est vide
+    private function localized(array $row, string $field): ?string
+    {
+        if ($this->lang === 'en' && !empty($row[$field . '_en'])) {
+            return $row[$field . '_en'];
+        }
+        return ($row[$field] ?? '') !== '' ? $row[$field] : null;
     }
 
     private function presentTechnology(array $technology): array

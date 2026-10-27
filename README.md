@@ -41,6 +41,7 @@ Chaque requête suit le même chemin : **point d'entrée** (`public/…`) → **
    Base existante : exécuter une fois, dans l'ordre, les migrations de `database/migrations/` qui n'ont pas encore été appliquées :
    - `2026-10-prefixe-tables.sql` : ajoute le préfixe `portfolio_` aux tables
    - `2026-10-champs-nocturne.sql` : badge, liens et ordre des projets ; description et ordre des compétences
+   - `2026-10-champs-anglais.sql` : version anglaise des titres, descriptions, badges et noms
 2. **Configuration** : copier `config.example.php` en `config.php` et le remplir.
 3. **Compte admin** : `php bin/create-admin.php`
 4. **Lancer en local** : `php -S localhost:8000 -t public`
@@ -63,6 +64,8 @@ Composer est optionnel : `composer install` active son autoloader, sinon un auto
 ## API v1
 
 Adresse de base : `/api/v1`. Toutes les réponses sont en JSON.
+
+**Langue** : ajouter `?lang=en` à une requête `GET` renvoie les textes anglais saisis dans l'admin (titre, description, badge, nom), ou le texte français quand la traduction est vide. Sans paramètre : français. Une autre valeur renvoie une erreur 400.
 
 | Requête | Succès | Erreurs possibles |
 | --- | --- | --- |

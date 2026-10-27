@@ -34,8 +34,8 @@ final class CompetenceManager
 
     public function insert(array $data, array $technologyIds): int
     {
-        $this->pdo->prepare('INSERT INTO portfolio_competences (nom, description, ordre) VALUES (?, ?, ?)')
-            ->execute([$data['nom'], $data['description'] ?? null, (int) ($data['ordre'] ?? 0)]);
+        $this->pdo->prepare('INSERT INTO portfolio_competences (nom, description, ordre, nom_en, description_en) VALUES (?, ?, ?, ?, ?)')
+            ->execute([$data['nom'], $data['description'] ?? null, (int) ($data['ordre'] ?? 0), $data['nom_en'] ?? null, $data['description_en'] ?? null]);
         $id = (int) $this->pdo->lastInsertId();
         $this->linkTechnologies($id, $technologyIds);
         return $id;
@@ -43,8 +43,8 @@ final class CompetenceManager
 
     public function update(int $id, array $data, array $technologyIds): void
     {
-        $this->pdo->prepare('UPDATE portfolio_competences SET nom = ?, description = ?, ordre = ? WHERE id = ?')
-            ->execute([$data['nom'], $data['description'] ?? null, (int) ($data['ordre'] ?? 0), $id]);
+        $this->pdo->prepare('UPDATE portfolio_competences SET nom = ?, description = ?, ordre = ?, nom_en = ?, description_en = ? WHERE id = ?')
+            ->execute([$data['nom'], $data['description'] ?? null, (int) ($data['ordre'] ?? 0), $data['nom_en'] ?? null, $data['description_en'] ?? null, $id]);
         $this->linkTechnologies($id, $technologyIds);
     }
 

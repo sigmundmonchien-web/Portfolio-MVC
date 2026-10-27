@@ -7,13 +7,26 @@
     <?= App\Core\Csrf::field() ?>
     <input type="hidden" name="id" value="<?= (int) ($project['id'] ?? 0) ?>">
 
-    <div class="form-group">
-        <label for="titre">Titre</label>
-        <input type="text" id="titre" name="titre" class="form-control" maxlength="255" value="<?= e($project['titre'] ?? '') ?>" required>
+    <p class="text-muted small mb-3">Champs anglais optionnels : s'ils sont vides, la version anglaise du site affiche le texte français.</p>
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label for="titre">Titre <span class="badge badge-light">FR</span></label>
+            <input type="text" id="titre" name="titre" class="form-control" maxlength="255" value="<?= e($project['titre'] ?? '') ?>" required>
+        </div>
+        <div class="form-group col-md-6">
+            <label for="titre_en">Titre <span class="badge badge-light">EN</span></label>
+            <input type="text" id="titre_en" name="titre_en" class="form-control" maxlength="255" value="<?= e($project['titre_en'] ?? '') ?>" lang="en">
+        </div>
     </div>
-    <div class="form-group">
-        <label for="description">Description</label>
-        <textarea id="description" name="description" class="form-control" rows="5" required><?= e($project['description'] ?? '') ?></textarea>
+    <div class="form-row">
+        <div class="form-group col-md-6">
+            <label for="description">Description <span class="badge badge-light">FR</span></label>
+            <textarea id="description" name="description" class="form-control" rows="5" required><?= e($project['description'] ?? '') ?></textarea>
+        </div>
+        <div class="form-group col-md-6">
+            <label for="description_en">Description <span class="badge badge-light">EN</span></label>
+            <textarea id="description_en" name="description_en" class="form-control" rows="5" lang="en"><?= e($project['description_en'] ?? '') ?></textarea>
+        </div>
     </div>
     <div class="form-row">
         <div class="form-group col-md-4">
@@ -21,9 +34,11 @@
             <input type="date" id="date" name="date" class="form-control" value="<?= e($project['date'] ?? '') ?>">
         </div>
         <div class="form-group col-md-5">
-            <label for="badge">Badge <span class="text-muted">(optionnel)</span></label>
+            <label for="badge">Badge <span class="badge badge-light">FR</span> <span class="text-muted">(optionnel)</span></label>
             <input type="text" id="badge" name="badge" class="form-control" maxlength="60"
                    placeholder="Stage · 2026" value="<?= e($project['badge'] ?? '') ?>">
+            <input type="text" id="badge_en" name="badge_en" class="form-control mt-2" maxlength="60" lang="en"
+                   placeholder="EN : Internship · 2026" aria-label="Badge EN" value="<?= e($project['badge_en'] ?? '') ?>">
             <small class="form-text text-muted">Court texte affiché à côté du titre : contexte et année.</small>
         </div>
         <div class="form-group col-md-3">

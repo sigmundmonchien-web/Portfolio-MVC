@@ -11,7 +11,9 @@ CREATE TABLE portfolio_technologies (
 CREATE TABLE portfolio_competences (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(255) NOT NULL,
+    nom_en VARCHAR(255) NULL,        -- champs *_en : version anglaise, vide = repli sur le français
     description TEXT NULL,
+    description_en TEXT NULL,
     ordre INT NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -26,8 +28,11 @@ CREATE TABLE portfolio_competences_technologies (
 CREATE TABLE portfolio_realisations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     titre VARCHAR(255) NOT NULL,
+    titre_en VARCHAR(255) NULL,
     description TEXT NOT NULL,
+    description_en TEXT NULL,
     badge VARCHAR(60) NULL,          -- ex. "Stage · 2026"
+    badge_en VARCHAR(60) NULL,
     date DATE NULL,
     image VARCHAR(255) NULL,
     lien_demo VARCHAR(255) NULL,

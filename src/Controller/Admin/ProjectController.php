@@ -66,14 +66,17 @@ final class ProjectController extends AdminController
         }
 
         $data = [
-            'titre'       => $this->postString('titre'),
-            'description' => $this->postString('description'),
-            'date'        => $this->postString('date'),
-            'image'       => $existing['image'] ?? '',
-            'badge'       => $this->postOptional('badge'),
-            'lien_demo'   => $this->postOptional('lien_demo'),
-            'lien_code'   => $this->postOptional('lien_code'),
-            'ordre'       => $this->postOrder(),
+            'titre'          => $this->postString('titre'),
+            'titre_en'       => $this->postOptional('titre_en'),
+            'description'    => $this->postString('description'),
+            'description_en' => $this->postOptional('description_en'),
+            'date'           => $this->postString('date'),
+            'image'          => $existing['image'] ?? '',
+            'badge'          => $this->postOptional('badge'),
+            'badge_en'       => $this->postOptional('badge_en'),
+            'lien_demo'      => $this->postOptional('lien_demo'),
+            'lien_code'      => $this->postOptional('lien_code'),
+            'ordre'          => $this->postOrder(),
         ];
         $technologyIds = $this->idsFromPost('technologies');
 
@@ -91,7 +94,10 @@ final class ProjectController extends AdminController
         if ($data['date'] === '') {
             $data['date'] = null;
         }
-        if ($data['badge'] !== null && mb_strlen($data['badge']) > 60) {
+        if (($data['titre_en'] !== null) && mb_strlen($data['titre_en']) > 255) {
+            $errors[] = 'Le titre anglais doit faire 255 caractères maximum.';
+        }
+        if (($data['badge'] !== null && mb_strlen($data['badge']) > 60) || ($data['badge_en'] !== null && mb_strlen($data['badge_en']) > 60)) {
             $errors[] = 'Le badge doit faire 60 caractères maximum.';
         }
         if (!self::isValidUrl($data['lien_demo'])) {
