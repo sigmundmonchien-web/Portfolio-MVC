@@ -5,6 +5,17 @@ Back-end de mon portfolio, en PHP natif organisé en MVC. Il ne sert aucune page
 - **Administration** : gestion des projets, compétences, technologies et messages reçus (template SB Admin 2)
 - **API JSON** (`/api/v1`) : données consommées par les fronts [Portfolio-React](https://github.com/sigmundmonchien-web/Portfolio-React) (v2) et [Portfolio-Angular](https://github.com/sigmundmonchien-web/Portfolio-Angular) (v1, démo)
 
+## Contexte
+
+Ce projet est né comme travail du cours de script serveur de ma formation (BES Webdeveloper, IPEFA Seraing) : le but était d'apprendre PHP sans framework, en écrivant soi-même le routage, l'accès à la base et l'authentification. C'est pour ça qu'il n'utilise pas Symfony.
+
+Après la formation, je l'ai repris pour en faire le vrai back-end de mon portfolio :
+
+- restructuration en MVC avec une seule racine web (`public/`) et un autoload PSR-4
+- identifiants sortis du code vers un `config.php` non versionné
+- sécurité renforcée (CSRF, limitation des tentatives, contrôle des uploads)
+- API versionnée et documentée, bilingue FR/EN, utilisée par deux fronts
+
 ## Structure
 
 ```
