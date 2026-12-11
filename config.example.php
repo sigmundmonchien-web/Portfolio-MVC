@@ -25,15 +25,16 @@ return [
 
     // Adresse publique complète du site, sans / final (sert à construire l'URL des images dans l'API).
     // Laisser vide pour la déduire automatiquement de la requête.
-    // Exemple en ligne : 'https://api.mondomaine.be'
+    // Exemple en ligne : 'https://api.suzonalberty.com'
     'public_url' => '',
 
     // Adresse du portfolio (front React), pour le lien "Voir le portfolio" de l'admin. Optionnel.
-    'site_url' => 'http://localhost:5173/portfolio-react/',
+    // En ligne : 'https://suzonalberty.com/'
+    'site_url' => 'http://localhost:5173/',
 
     // Sites autorisés à appeler l'API depuis un navigateur (CORS).
     // En local : front React (Vite) sur le port 5173, front Angular (v1) sur le port 4200.
-    // Ajouter l'adresse du portfolio en ligne quand il sera hébergé.
+    // En ligne : 'https://suzonalberty.com' et 'https://www.suzonalberty.com' (sans / final).
     'cors_origins' => [
         'http://localhost:5173',
         'http://localhost:4200',
