@@ -1,0 +1,6 @@
+# Toujours servir l API et l admin en HTTPS (redirection depuis http://)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{SERVER_PORT} 80
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+</IfModule>
